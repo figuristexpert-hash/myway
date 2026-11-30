@@ -16,19 +16,20 @@ $$('[data-calc]').forEach(c=>{const out=$('.sum',c);
   c.dataset.sum=document.title+': '+l.join(', ')+' — '+tot+' ₽'};
  c.addEventListener('input',f);f()});
 // === НАСТРОЙКИ: впишите свои данные ===
-const CFG={email:'figuristexpert.com',phone:'+79636095763',max:'+79636095763',bot:'',worker:'',formspree:'',miniapp:'Myskating_bot',giftApp:'',tg:''};
+const CFG={email:'itu-tai.msk@yandex.ru',phone:'',max:'',bot:'',worker:'',formspree:'',miniapp:'',giftApp:'',tg:''};
 const pg=(location.pathname.split('/').pop()||'index').replace('.html','')||'index';
 $$('.tel').forEach(a=>CFG.phone?a.href='tel:'+CFG.phone.replace(/[^+\d]/g,''):a.style.display='none');
 $$('.mx').forEach(a=>CFG.max?(a.href=CFG.max,a.target='_blank'):a.style.display='none');
 $$('.bot').forEach(a=>CFG.bot?(a.href='https://t.me/'+CFG.bot+'?start='+(a.dataset.start||pg),a.target='_blank'):a.style.display='none');
 $$('.mini').forEach(a=>{const u=CFG.miniapp||CFG.tg;u?(a.href=u,a.target='_blank'):a.style.display='none'});
 async function send(f,subject,text){const v=$$('input,select,textarea',f).filter(i=>i.name!=='q').map(i=>i.value).join('; '),body=text+'\nКонтакт: '+v;
- if(CFG.worker){try{const r=await fetch(CFG.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:subject+'\n'+body})});if(r.ok)return}catch(e){}}
- if(CFG.formspree){try{const r=await fetch(CFG.formspree,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({subject,message:body})});if(r.ok)return}catch(e){}}
- location.href='mailto:'+CFG.email+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)}
+ if(CFG.worker){try{const r=await fetch(CFG.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:subject+'\n'+body})});if(r.ok)return true}catch(e){}}
+ if(CFG.formspree){try{const r=await fetch(CFG.formspree,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({subject,message:body})});if(r.ok)return true}catch(e){}}
+ return subject+'
+'+body}
 $$('form.req').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const c=f.closest('[data-calc]'),g=$('#cert');
  let t=c?c.dataset.sum:'Заявка на созвон';if(g&&c)t+=' | Сертификат: '+$('#cn').textContent+', '+$('#cp').textContent;
- await send(f,document.title,t);f.innerHTML='<b>Заявка отправлена, скоро свяжусь ♡</b>'});
+ const r=await send(f,document.title,t);f.innerHTML=r===true?'<b>Заявка отправлена, скоро свяжусь ♡</b>':chooser(r)});
 // Лид-магнит: файл скачивается после ввода e-mail
 $$('form.lead').forEach(f=>f.onsubmit=async e=>{e.preventDefault();await send(f,'Лид: '+f.dataset.file,'Скачал гайд '+f.dataset.file);const a=document.createElement('a');a.href=f.dataset.file;a.download='';a.click();f.innerHTML='<b>Спасибо! Гайд скачивается ♡</b>'});
 // Сертификат
@@ -44,7 +45,7 @@ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.fo
  $$('.card,.box,details,.pol,.feat').forEach(e=>{e.classList.add('rv');io.observe(e)})}
 
 // Вопрос лично: форма на фото
-$$('form.reqq').forEach(f=>f.onsubmit=async e=>{e.preventDefault();await send(f,'Вопрос с сайта','Вопрос: '+f.q.value);f.innerHTML='<b style="padding:6px;font-size:14px">Спасибо! Отвечу лично ♡</b>'});
+$$('form.reqq').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const r=await send(f,'Вопрос с сайта','Вопрос: '+f.q.value);f.innerHTML=r===true?'<b style="padding:6px;font-size:14px">Спасибо! Отвечу лично ♡</b>':chooser(r)});
 
 // Сертификат в шапке: ссылка в мини-апп (если задана) или страница выбора на сайте
 const gt=$('#giftTag');if(gt&&CFG.giftApp){gt.href=CFG.giftApp;gt.target='_blank'}
@@ -53,3 +54,26 @@ const gt=$('#giftTag');if(gt&&CFG.giftApp){gt.href=CFG.giftApp;gt.target='_blank
 $$('.mbtn').forEach(b=>b.onclick=()=>{const was=b.classList.contains('sel');$$('.mbtn').forEach(x=>x.classList.remove('sel'));
  if(!was)b.classList.add('sel');$$('#ways ~ .cards .card').forEach(c=>c.classList.toggle('dim',!was&&c.dataset.mode!==b.dataset.mode));
  $('#ways').scrollIntoView({behavior:'smooth'})});
+
+// Отзывы: показываем только одобренные из reviews.json; новые уходят вам на проверку
+const rvEsc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rvDraw=l=>$$('.rvl').forEach(el=>{const a=l.slice(0,+el.dataset.max||99);
+ el.innerHTML=a.length?a.map(r=>`<div class="box rvc"><div class="stars">${'★'.repeat(r.stars|0)}${'☆'.repeat(5-(r.stars|0))}</div><p>${rvEsc(r.text)}</p>${r.photo?`<img src="${rvEsc(r.photo)}" alt="" loading="lazy">`:''}${r.video?`<a class="btn tgb" href="${rvEsc(r.video)}" target="_blank" rel="noopener">Смотреть видео</a>`:''}<b>${rvEsc(r.name)}</b></div>`).join(''):'<p class="rve">Отзывов пока нет — станьте первым ♡</p>'});
+if($('.rvl'))(window.REVIEWS?Promise.resolve(window.REVIEWS):fetch('reviews.json').then(r=>r.json())).then(rvDraw).catch(()=>rvDraw([]));
+$$('.stin').forEach(s=>{const h=$('input',s);$$('button',s).forEach((b,i)=>b.onclick=()=>{h.value=i+1;$$('button',s).forEach((x,k)=>x.classList.toggle('on',k<=i))})});
+$$('form.rvf').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(!f.stars.value){alert('Поставьте оценку звёздами');return}const r=await send(f,'Отзыв на модерацию','Отзыв: '+f.stars.value+' из 5');f.innerHTML=r===true?'<b>Спасибо! Отзыв появится после проверки ♡</b>':chooser(r)});
+
+// Было → Стало и телефон в подвале
+$$('.ba-range').forEach(r=>r.oninput=()=>r.closest('.ba-wrap').querySelector('.ba-after').style.width=r.value+'%');
+if(CFG.phone)$$('footer .tel').forEach(a=>a.textContent=CFG.phone);
+
+// Куда отправить заявку, если автоприём не подключён: готовый текст уходит в Telegram, MAX или на почту
+const tgName=()=>(CFG.tg||'').replace('@','');
+function chooser(text){const enc=encodeURIComponent(text),b=[];
+ if(tgName())b.push(`<a class="btn dark" target="_blank" rel="noopener" href="https://t.me/${tgName()}?text=${enc}">Отправить в Telegram</a>`);
+ if(CFG.max)b.push(`<button type="button" class="btn dark" data-max="${rvEsc(text)}">Отправить в MAX</button>`);
+ b.push(`<a class="btn tgb" href="mailto:${CFG.email}?subject=${encodeURIComponent('Заявка с сайта')}&body=${enc}">Отправить на почту</a>`);
+ if(CFG.phone)b.push(`<a class="btn tgb" href="tel:${CFG.phone.replace(/[^+\d]/g,'')}">Или позвонить</a>`);
+ return '<b>Выберите, куда отправить заявку ♡</b><div class="chs">'+b.join('')+'</div><small>Текст уже готов, останется нажать «Отправить».</small>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-max]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.max)}catch(x){}window.open(CFG.max,'_blank');b.textContent='Текст скопирован — вставьте в чат MAX'});
+$$('.tgp').forEach(a=>tgName()?(a.href='https://t.me/'+tgName(),a.target='_blank'):a.style.display='none');
