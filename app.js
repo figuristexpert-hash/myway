@@ -16,7 +16,7 @@ $$('[data-calc]').forEach(c=>{const out=$('.sum',c);
   c.dataset.sum=document.title+': '+l.join(', ')+' — '+tot+' ₽'};
  c.addEventListener('input',f);f()});
 // === НАСТРОЙКИ: впишите свои данные ===
-const CFG={email:'itu-tai.msk@yandex.ru',phone:'',max:'',bot:'',worker:'',formspree:'',miniapp:'',giftApp:'',tg:''};
+const CFG={email:'figuristexpert@gmail.com',phone:'+79636095763',max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',bot:'@vladislava_Coach_bot',worker:'',formspree:'',miniapp:'https://v539330447-afk.github.io/skating-app/',giftApp:'',tg:''};
 const pg=(location.pathname.split('/').pop()||'index').replace('.html','')||'index';
 $$('.tel').forEach(a=>CFG.phone?a.href='tel:'+CFG.phone.replace(/[^+\d]/g,''):a.style.display='none');
 $$('.mx').forEach(a=>CFG.max?(a.href=CFG.max,a.target='_blank'):a.style.display='none');
