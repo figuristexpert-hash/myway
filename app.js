@@ -16,8 +16,7 @@ $$('[data-calc]').forEach(c=>{const out=$('.sum',c);
   c.dataset.sum=document.title+': '+l.join(', ')+' — '+tot+' ₽'};
  c.addEventListener('input',f);f()});
 // === НАСТРОЙКИ: впишите свои данные ===
-const CFG=Object.assign({email:'figuristexpert@gmail.com',phone:'+79636095763',max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',tg:'',bot:'vladislava_Coach_bot',worker:'bot-handler.figuristexpert.workers.dev
-',formspree:'',miniapp:'',giftApp:'',form:''},window.SITE||{});
+const CFG=Object.assign({email:'figuristexpert@gmail.com',phone:'+79636095763',max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',tg:'',bot:'vladislava_Coach_bot',worker:'bot-handler.figuristexpert.workers.dev',formspree:'',miniapp:'https://v539330447-afk.github.io/skating-app/',giftApp:'',form:''},window.SITE||{});
 const fullUrl=(u,p)=>u?(/^https?:/i.test(u)?u:p+u.replace(/^@/,'').replace(/^(https?:\/\/)?(t\.me|max\.ru)\//i,'')):'';
 const tgUrl=s=>CFG.tg?fullUrl(CFG.tg,'https://t.me/'):(CFG.bot?'https://t.me/'+CFG.bot+(s?'?start='+s:''):'');
 const pg=(location.pathname.split('/').pop()||'index').replace('.html','')||'index';
