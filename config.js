@@ -5,7 +5,7 @@ window.SITE = {
   tg: 'vladislava_Coach_bot',
   max: 'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',
   form: '',
-  miniapp: 'https://t.me',
+  miniapp: 'https://github.io',
   email: 'figuristexpert@gmail.com',
-  worker: 'https://workers.dev'
+  worker: 'https://bot-handler.figuristexpert.workers.dev'
 };
