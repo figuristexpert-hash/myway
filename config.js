@@ -1,10 +1,11 @@
 // НАСТРОЙКИ САЙТА. Меняйте только текст между кавычками ' '.
 // Кавычки должны быть прямыми ' (не “ ” и не « »). После каждой строки запятая.
 window.SITE={
-  phone:'',      // телефон: +79991234567
-  tg:'',         // ваш Telegram: ник без @ или ссылка https://t.me/ваш_ник
-  max:'',        // ссылка на ваш MAX из приложения
+  phone:'+79636095763',      
+  tg:'vladislava_Coach_bot',
+  max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',        
   form:'',       // ссылка на Яндекс Форму «Заказать звонок»
-  miniapp:'',    // ссылка на мини-апп с калькулятором
-  email:'itu-tai.msk@yandex.ru'
+  miniapp:'https://v539330447-afk.github.io/skating-app/',    
+  email:'figuristexpert@gmail.com',
+  worker:'bot-handler.figuristexpert.workers.dev',
 };
