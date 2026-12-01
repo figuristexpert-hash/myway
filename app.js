@@ -16,17 +16,20 @@ $$('[data-calc]').forEach(c=>{const out=$('.sum',c);
   c.dataset.sum=document.title+': '+l.join(', ')+' — '+tot+' ₽'};
  c.addEventListener('input',f);f()});
 // === НАСТРОЙКИ: впишите свои данные ===
-const CFG={email:'figuristexpert@gmail.com',phone:'+79636095763',max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',bot:'@vladislava_Coach_bot',worker:'',formspree:'',miniapp:'https://v539330447-afk.github.io/skating-app/',giftApp:'',tg:''};
+const CFG=Object.assign({email:'itu-tai.msk@yandex.ru',phone:'',max:'',tg:'',bot:'',worker:'',formspree:'',miniapp:'',giftApp:'',form:''},window.SITE||{});
+const fullUrl=(u,p)=>u?(/^https?:/i.test(u)?u:p+u.replace(/^@/,'').replace(/^(https?:\/\/)?(t\.me|max\.ru)\//i,'')):'';
+const tgUrl=s=>CFG.tg?fullUrl(CFG.tg,'https://t.me/'):(CFG.bot?'https://t.me/'+CFG.bot+(s?'?start='+s:''):'');
 const pg=(location.pathname.split('/').pop()||'index').replace('.html','')||'index';
 $$('.tel').forEach(a=>CFG.phone?a.href='tel:'+CFG.phone.replace(/[^+\d]/g,''):a.style.display='none');
-$$('.mx').forEach(a=>CFG.max?(a.href=CFG.max,a.target='_blank'):a.style.display='none');
-$$('.bot').forEach(a=>CFG.bot?(a.href='https://t.me/'+CFG.bot+'?start='+(a.dataset.start||pg),a.target='_blank'):a.style.display='none');
+$$('.mx').forEach(a=>CFG.max?(a.href=fullUrl(CFG.max,'https://max.ru/'),a.target='_blank'):a.style.display='none');
+$$('.bot').forEach(a=>{const u=tgUrl(a.dataset.start||pg);u?(a.href=u,a.target='_blank'):a.style.display='none'});
+$$('.cb').forEach(a=>CFG.form?(a.href=CFG.form,a.target='_blank'):a.style.display='none');
+$$('header .btn.line').forEach(a=>{if(CFG.phone){a.href='tel:'+CFG.phone.replace(/[^+\d]/g,'');a.textContent=CFG.phone}});
 $$('.mini').forEach(a=>{const u=CFG.miniapp||CFG.tg;u?(a.href=u,a.target='_blank'):a.style.display='none'});
 async function send(f,subject,text){const v=$$('input,select,textarea',f).filter(i=>i.name!=='q').map(i=>i.value).join('; '),body=text+'\nКонтакт: '+v;
  if(CFG.worker){try{const r=await fetch(CFG.worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:subject+'\n'+body})});if(r.ok)return true}catch(e){}}
  if(CFG.formspree){try{const r=await fetch(CFG.formspree,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({subject,message:body})});if(r.ok)return true}catch(e){}}
- return subject+'
-'+body}
+ return subject+'\n'+body}
 $$('form.req').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const c=f.closest('[data-calc]'),g=$('#cert');
  let t=c?c.dataset.sum:'Заявка на созвон';if(g&&c)t+=' | Сертификат: '+$('#cn').textContent+', '+$('#cp').textContent;
  const r=await send(f,document.title,t);f.innerHTML=r===true?'<b>Заявка отправлена, скоро свяжусь ♡</b>':chooser(r)});
@@ -68,12 +71,12 @@ $$('.ba-range').forEach(r=>r.oninput=()=>r.closest('.ba-wrap').querySelector('.b
 if(CFG.phone)$$('footer .tel').forEach(a=>a.textContent=CFG.phone);
 
 // Куда отправить заявку, если автоприём не подключён: готовый текст уходит в Telegram, MAX или на почту
-const tgName=()=>(CFG.tg||'').replace('@','');
+const tgName=()=>(CFG.tg||'').replace(/^(https?:\/\/)?(t\.me\/)?@?/i,'').replace(/[/?].*$/,'');
 function chooser(text){const enc=encodeURIComponent(text),b=[];
  if(tgName())b.push(`<a class="btn dark" target="_blank" rel="noopener" href="https://t.me/${tgName()}?text=${enc}">Отправить в Telegram</a>`);
  if(CFG.max)b.push(`<button type="button" class="btn dark" data-max="${rvEsc(text)}">Отправить в MAX</button>`);
  b.push(`<a class="btn tgb" href="mailto:${CFG.email}?subject=${encodeURIComponent('Заявка с сайта')}&body=${enc}">Отправить на почту</a>`);
  if(CFG.phone)b.push(`<a class="btn tgb" href="tel:${CFG.phone.replace(/[^+\d]/g,'')}">Или позвонить</a>`);
  return '<b>Выберите, куда отправить заявку ♡</b><div class="chs">'+b.join('')+'</div><small>Текст уже готов, останется нажать «Отправить».</small>'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-max]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.max)}catch(x){}window.open(CFG.max,'_blank');b.textContent='Текст скопирован — вставьте в чат MAX'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-max]');if(!b)return;try{navigator.clipboard.writeText(b.dataset.max)}catch(x){}window.open(fullUrl(CFG.max,'https://max.ru/'),'_blank');b.textContent='Текст скопирован — вставьте в чат MAX'});
 $$('.tgp').forEach(a=>tgName()?(a.href='https://t.me/'+tgName(),a.target='_blank'):a.style.display='none');
