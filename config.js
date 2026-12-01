@@ -1,11 +1,11 @@
 // НАСТРОЙКИ САЙТА. Меняйте только текст между кавычками ' '.
 // Кавычки должны быть прямыми ' (не “ ” и не « »). После каждой строки запятая.
-window.SITE={
-  phone:'+79636095763',      
-  tg:'vladislava_Coach_bot',
-  max:'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',        
-  form:'',       // ссылка на Яндекс Форму «Заказать звонок»
-  miniapp:'https://v539330447-afk.github.io/skating-app/',    
-  email:'figuristexpert@gmail.com',
-  worker:'bot-handler.figuristexpert.workers.dev',
+window.SITE = {
+  phone: '+79636095763',
+  tg: 'vladislava_Coach_bot',
+  max: 'https://max.ru/u/f9LHodD0cOItqkj8TFUKpOrq_5cI8ilYd7TCm6yH2qu0m1YJrRGIKP-sUFc',
+  form: '',
+  miniapp: 'https://t.me',
+  email: 'figuristexpert@gmail.com',
+  worker: 'https://workers.dev'
 };
