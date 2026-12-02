@@ -58,16 +58,31 @@ $$('.mbtn').forEach(b=>b.onclick=()=>{const was=b.classList.contains('sel');$$('
  if(!was)b.classList.add('sel');$$('#ways ~ .cards .card').forEach(c=>c.classList.toggle('dim',!was&&c.dataset.mode!==b.dataset.mode));
  $('#ways').scrollIntoView({behavior:'smooth'})});
 
-// Отзывы: показываем одобренные из воркера и reviews.json; новые уходят вам на проверку
+// Отзывы: показываем одобренные из воркера и reviews.json; поддерживаем файл (до 15 МБ) и ссылку
 const rvEsc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rvDraw=l=>$$('.rvl').forEach(el=>{const a=l.slice(0,+el.dataset.max||99);
- el.innerHTML=a.length?a.map(r=>`<div class="box rvc"><div class="stars">${'★'.repeat(r.stars|0)}${'☆'.repeat(5-(r.stars|0))}</div><p>${rvEsc(r.text)}</p>${r.photo?`<img src="${rvEsc(r.photo)}" alt="" loading="lazy">`:''}${r.video?`<a class="btn tgb" href="${rvEsc(r.video)}" target="_blank" rel="noopener">Смотреть видео</a>`:''}<b>${rvEsc(r.name)}</b></div>`).join(''):'<p class="rve">Отзывов пока нет — станьте первым ♡</p>'});
+ el.innerHTML=a.length?a.map(r=>`<div class="box rvc"><div class="stars">${'★'.repeat(r.stars|0)}${'☆'.repeat(5-(r.stars|0))}</div><p>${rvEsc(r.text)}</p>${r.photo?`<img src="${rvEsc(r.photo)}" alt="" loading="lazy" style="max-width:100%;border-radius:12px;margin:8px 0">`:''}${r.video?`<video src="${rvEsc(r.video)}" controls playsinline preload="metadata" style="width:100%;max-height:360px;border-radius:12px;margin:8px 0;background:#000"></video>`:''}${r.link?`<a class="btn tgb" href="${rvEsc(r.link)}" target="_blank" rel="noopener" style="margin:8px 0;display:inline-block">Смотреть видео / фото</a>`:''}<b>${rvEsc(r.name)}</b></div>`).join(''):'<p class="rve">Отзывов пока нет — станьте первым ♡</p>'});
 if($('.rvl'))Promise.all([
   (window.REVIEWS?Promise.resolve(window.REVIEWS):fetch('reviews.json').then(r=>r.json())).catch(()=>[]),
   CFG.worker?fetch(CFG.worker+'/reviews').then(r=>r.json()).catch(()=>[]):Promise.resolve([])
 ]).then(([loc,dyn])=>rvDraw([...dyn,...loc]));
 $$('.stin').forEach(s=>{const h=$('input',s);$$('button',s).forEach((b,i)=>b.onclick=()=>{h.value=i+1;$$('button',s).forEach((x,k)=>x.classList.toggle('on',k<=i))})});
-$$('form.rvf').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(!f.stars.value){alert('Поставьте оценку звёздами');return}const r=await send(f,'Отзыв на модерацию','Отзыв: '+f.stars.value+' из 5');f.innerHTML=r===true?'<b>Спасибо! Отзыв появится после проверки ♡</b>':chooser(r)});
+$$('form.rvf').forEach(f=>f.onsubmit=async e=>{e.preventDefault();
+ if(!f.stars.value){alert('Поставьте оценку звёздами');return}
+ const file=f.media?.files?.[0];
+ if(file&&file.size>15*1024*1024){alert('Файл слишком большой (максимум 15 МБ). Пожалуйста, выберите файл поменьше или вставьте ссылку на него в поле ниже.');return}
+ if(file&&CFG.worker){
+  const btn=$('button[type=submit],button:not([type])',f);if(btn){btn.disabled=true;btn.textContent='Загружаем...'}
+  const fd=new FormData();
+  fd.append('name',f.name.value);fd.append('stars',f.stars.value);fd.append('text',f.text.value);
+  if(f.link?.value)fd.append('link',f.link.value);
+  fd.append('media',file);
+  try{const r=await fetch(CFG.worker,{method:'POST',body:fd});if(r.ok){f.innerHTML='<b>Спасибо! Отзыв отправлен на проверку ♡</b>';return}}catch(err){}
+  if(btn){btn.disabled=false;btn.textContent='Отправить на проверку'}
+ }
+ const r=await send(f,'Отзыв на модерацию','Отзыв: '+f.stars.value+' из 5');
+ f.innerHTML=r===true?'<b>Спасибо! Отзыв появится после проверки ♡</b>':chooser(r);
+});
 
 // Было → Стало и телефон в подвале
 $$('.ba-range').forEach(r=>r.oninput=()=>r.closest('.ba-wrap').querySelector('.ba-after').style.width=r.value+'%');
