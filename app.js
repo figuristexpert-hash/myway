@@ -58,11 +58,14 @@ $$('.mbtn').forEach(b=>b.onclick=()=>{const was=b.classList.contains('sel');$$('
  if(!was)b.classList.add('sel');$$('#ways ~ .cards .card').forEach(c=>c.classList.toggle('dim',!was&&c.dataset.mode!==b.dataset.mode));
  $('#ways').scrollIntoView({behavior:'smooth'})});
 
-// Отзывы: показываем только одобренные из reviews.json; новые уходят вам на проверку
+// Отзывы: показываем одобренные из воркера и reviews.json; новые уходят вам на проверку
 const rvEsc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rvDraw=l=>$$('.rvl').forEach(el=>{const a=l.slice(0,+el.dataset.max||99);
  el.innerHTML=a.length?a.map(r=>`<div class="box rvc"><div class="stars">${'★'.repeat(r.stars|0)}${'☆'.repeat(5-(r.stars|0))}</div><p>${rvEsc(r.text)}</p>${r.photo?`<img src="${rvEsc(r.photo)}" alt="" loading="lazy">`:''}${r.video?`<a class="btn tgb" href="${rvEsc(r.video)}" target="_blank" rel="noopener">Смотреть видео</a>`:''}<b>${rvEsc(r.name)}</b></div>`).join(''):'<p class="rve">Отзывов пока нет — станьте первым ♡</p>'});
-if($('.rvl'))(window.REVIEWS?Promise.resolve(window.REVIEWS):fetch('reviews.json').then(r=>r.json())).then(rvDraw).catch(()=>rvDraw([]));
+if($('.rvl'))Promise.all([
+  (window.REVIEWS?Promise.resolve(window.REVIEWS):fetch('reviews.json').then(r=>r.json())).catch(()=>[]),
+  CFG.worker?fetch(CFG.worker+'/reviews').then(r=>r.json()).catch(()=>[]):Promise.resolve([])
+]).then(([loc,dyn])=>rvDraw([...dyn,...loc]));
 $$('.stin').forEach(s=>{const h=$('input',s);$$('button',s).forEach((b,i)=>b.onclick=()=>{h.value=i+1;$$('button',s).forEach((x,k)=>x.classList.toggle('on',k<=i))})});
 $$('form.rvf').forEach(f=>f.onsubmit=async e=>{e.preventDefault();if(!f.stars.value){alert('Поставьте оценку звёздами');return}const r=await send(f,'Отзыв на модерацию','Отзыв: '+f.stars.value+' из 5');f.innerHTML=r===true?'<b>Спасибо! Отзыв появится после проверки ♡</b>':chooser(r)});
 
