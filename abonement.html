@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Абонементы и цены — Катаемся с Владиславой</title><link href="https://fonts.googleapis.com/css2?XX" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Абонементы и цены — Катаемся с Владиславой</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
 <header class="solid"><div class="wrap"><a class="logo" href="index.html">Катаемся<br>с Владиславой ♡</a><nav><a href="beginner.html">Офлайн</a><a href="online.html">Онлайн</a><a href="expert.html">Эксперт</a><a class="hl" href="gift.html">Сертификат</a><a href="abonement.html">Цены</a><a href="about.html">Обо мне</a><a href="about.html#reviews">Отзывы</a></nav><button class="bg" aria-label="Меню">☰</button><a class="btn line" href="index.html#call">Связаться</a></div></header><section class="shero" style="background-image:url(img/c1.jpg)"><div class="wrap"><div class="hh"><small>ПРАЙС И ЗАПИСЬ</small><h1>Абонементы и цены</h1><p>Соберите свой формат и сразу увидите стоимость. Заявку можно отправить в Telegram, MAX или на почту.</p></div></div></section><main class="sec"><div class="wrap"><!-- ============================================================
   Калькулятор абонемента — Лёд / ОФП / Свой абонемент
   Самодостаточный блок: вставьте этот <section> целиком в страницу сайта.
@@ -828,10 +828,8 @@
         <button class="fx-cta" data-solo-cta>Оставить заявку</button>
       </div>
     </template>
-
   </div>
 </section>
-
 <script>
 (function () {
   var root = document.getElementById('fx-calc-abon');
@@ -874,7 +872,7 @@
   // MAX: ссылка-приглашение вида https://max.ru/u/xxxxxx (Настройки → Пригласить друзей)
 
   // Почта, куда придёт заявка (уже настроено)
-  var LEAD_EMAIL = 'itu-tai.msk@yandex.ru';
+  var LEAD_EMAIL = (typeof CFG !== 'undefined' && CFG.email) || 'figuristexpert@gmail.com';
   // ============================================================
 
   function openMailto(subject, bodyLines) {
@@ -913,9 +911,8 @@
 
   function fallbackTg(text) {
     copyToClipboard(text);
-    var u = (CFG.tg || '').replace('@', '');
-    if (u) { window.open('https://t.me/' + u + '?text=' + encodeURIComponent(text), '_blank'); showToast('Откройте чат и нажмите «Отправить».'); }
-    else showToast('Укажите ваш Telegram в настройках сайта (app.js, поле tg).');
+    if (tgUrl()) { window.open(tgUrl(), '_blank'); showToast('Текст заявки скопирован — вставьте его в чат с ботом.'); }
+    else showToast('Укажите Telegram в настройках сайта (config.js).');
   }
   function sendToTelegram(text) {
     if (!CFG.worker) { fallbackTg(text); return; }
@@ -925,8 +922,8 @@
   }
   function sendToMax(text) {
     copyToClipboard(text);
-    if (CFG.max) { window.open(CFG.max, '_blank'); showToast('Текст заявки скопирован — вставьте его в чат MAX.'); }
-    else showToast('Текст скопирован. Добавьте ссылку на MAX в настройки сайта (app.js).');
+    if (CFG.max) { window.open(fullUrl(CFG.max, 'https://max.ru/'), '_blank'); showToast('Текст заявки скопирован — вставьте его в чат MAX.'); }
+    else showToast('Текст скопирован. Добавьте ссылку на MAX в config.js.');
   }
 
   function serviceNameFor(instanceId) {
@@ -1327,11 +1324,9 @@
     else if (channel === 'max') sendToMax(text);
     else openMailto(subject, lines);
   });
-  // режим страницы: только нужная вкладка (data-only) или вкладка из адреса (#led / #ofp / #mix)
   var only = root.getAttribute('data-only') || (location.hash || '').slice(1);
   if (only === 'led' || only === 'ofp' || only === 'mix') { var tb = root.querySelector('.fx-tab[data-tab="' + only + '"]'); if (tb) tb.click(); }
   if (root.hasAttribute('data-only')) { var tw = root.querySelector('.fx-tabs'); if (tw) tw.style.display = 'none'; }
   if (root.getAttribute('data-ofp') === 'online') { var om = root.querySelector('[data-ofp-mode="online"]'); if (om) om.click(); }
 })();
-</script>
-</div></main><div class="cta"><a class="tel" href="#">Позвонить</a><a class="mx" href="#">MAX</a><a class="tgp" href="#">Telegram</a></div><footer id="contact"><div><div class="eyebrow">Ну что?</div><h2>Пойдём<br>на лёд.</h2></div><div class="contact"><b>Запись</b><br>Офлайн и онлайн<br><br><a class="tel" href="#">Позвонить</a> · <a class="mx" href="#">MAX</a> · <a class="tgp" href="#">Telegram</a><br><a class="mini" href="#">Калькулятор в Telegram</a> · <a class="bot" href="#">Telegram-бот</a><br><br><a class="btn" href="index.html#call">Записаться →</a></div></footer><script src="app.js"></script></body></html>
+</script><p class="hint" style="margin-top:20px">Отправляя заявку, вы соглашаетесь с <a href="privacy.html" style="text-decoration:underline">политикой обработки персональных данных</a>.</p></div></main><div class="cta"><a class="tel" href="#">Позвонить</a><a class="mx" href="#">MAX</a><a class="tgp" href="#">Telegram</a></div><footer id="contact"><div><div class="eyebrow">Ну что?</div><h2>Пойдём<br>на лёд.</h2></div><div class="contact"><b>Запись</b><br>Офлайн и онлайн<br><br><a class="tel" href="#">Позвонить</a> · <a class="mx" href="#">MAX</a> · <a class="tgp" href="#">Telegram</a><br><a class="mini" href="#">Калькулятор в Telegram</a> · <a class="bot" href="#">Telegram</a><br><br><a class="btn" href="index.html#call">Записаться →</a><br><br><small class="ll"><a href="privacy.html">Политика конфиденциальности</a> · <a href="consent.html">Согласие на обработку данных</a></small></div></footer><script src="config.js"></script><script src="app.js"></script></body></html>
